@@ -64,6 +64,8 @@ function clean(d) {
   // Свой аватар и баннер (мод 1.14+): только ссылки на картинки с известных хостингов
   if (MEDIA_RE.test(str(d.avatar, 300))) o.avatar = str(d.avatar, 300);
   if (MEDIA_RE.test(str(d.banner, 300))) o.banner = str(d.banner, 300);
+  // VIP сам выключил свой значок (мод 1.23+)
+  if (d.vipHidden === true) o.vipHidden = true;
   return o;
 }
 
