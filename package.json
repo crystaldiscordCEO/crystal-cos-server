@@ -1,0 +1,9 @@
+{
+  "name": "crystal-cos-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сервер синхронизации косметики CrystalDiscord",
+  "main": "crystal-cos-server.js",
+  "scripts": { "start": "node crystal-cos-server.js" },
+  "engines": { "node": ">=18" }
+}
