@@ -39,7 +39,7 @@ function clean(d) {
   if (d.fx && RE.id.test(str(d.fx.id, 30)))
     o.fx = { id: str(d.fx.id, 22), skuId: RE.sku.test(str(d.fx.skuId, 30)) ? str(d.fx.skuId, 22) : '' };
   if (Array.isArray(d.badges)) {
-    const b = d.badges.slice(0, 12).filter((x) => x && RE.icon.test(str(x.icon, 40)))
+    const b = d.badges.slice(0, 40).filter((x) => x && RE.icon.test(str(x.icon, 40)))
       .map((x) => ({ id: str(x.id, 40).replace(/[^\w-]/g, '') || 'crystal_' + str(x.icon, 8), description: str(x.description, 80), icon: str(x.icon, 32) }));
     if (b.length) o.badges = b;
   }
