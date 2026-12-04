@@ -40,7 +40,12 @@ function clean(d) {
     o.fx = { id: str(d.fx.id, 22), skuId: RE.sku.test(str(d.fx.skuId, 30)) ? str(d.fx.skuId, 22) : '' };
   if (Array.isArray(d.badges)) {
     const b = d.badges.slice(0, 40).filter((x) => x && RE.icon.test(str(x.icon, 40)))
-      .map((x) => ({ id: str(x.id, 40).replace(/[^\w-]/g, '') || 'crystal_' + str(x.icon, 8), description: str(x.description, 80), icon: str(x.icon, 32) }));
+      .map((x) => {
+        const o2 = { id: str(x.id, 40).replace(/[^\w-]/g, '') || 'crystal_' + str(x.icon, 8), description: str(x.description, 80), icon: str(x.icon, 32) };
+        const su = str(x.simple_icon_url, 200);
+        if (/^https:\/\/cdn\.discordapp\.com\/assets\/content\/[0-9a-f]{64}\.(svg|png)$/.test(su)) o2.simple_icon_url = su;
+        return o2;
+      });
     if (b.length) o.badges = b;
   }
   if (d.nameStyle && typeof d.nameStyle === 'object') {
