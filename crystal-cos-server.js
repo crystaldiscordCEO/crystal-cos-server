@@ -33,6 +33,7 @@ function save() {
 // Та же проверка, что и в плагине: на сервер попадают только известные поля
 const RE = { sku: /^\d{0,22}$/, asset: /^[\w\-/.]{1,160}$/, icon: /^[a-f0-9]{32}$/i, id: /^\d{1,22}$/ };
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+const MEDIA_RE = /^https:\/\/(files\.catbox\.moe|i\.imgur\.com|cdn\.discordapp\.com|media\.discordapp\.net)\/[\w\-./%?=&~]{1,250}$/;
 function clean(d) {
   if (!d || typeof d !== 'object') return {};
   const o = {};
@@ -60,6 +61,9 @@ function clean(d) {
     const ns = { fontId: int(n.fontId), effectId: int(n.effectId), colors: (Array.isArray(n.colors) ? n.colors : []).slice(0, 2).map(int).filter((x) => x != null) };
     if (ns.fontId != null || ns.effectId != null || ns.colors.length) o.nameStyle = ns;
   }
+  // Свой аватар и баннер (мод 1.14+): только ссылки на картинки с известных хостингов
+  if (MEDIA_RE.test(str(d.avatar, 300))) o.avatar = str(d.avatar, 300);
+  if (MEDIA_RE.test(str(d.banner, 300))) o.banner = str(d.banner, 300);
   return o;
 }
 
