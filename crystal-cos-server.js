@@ -52,6 +52,9 @@ function clean(d) {
       });
     if (b.length) o.badges = b;
   }
+  const nick = str(d.nick, 64).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 32);
+  if (nick) o.nick = nick;
+  if (typeof d.bio === 'string') { const bio = d.bio.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').slice(0, 190); if (bio.trim()) o.bio = bio; }
   if (d.nameStyle && typeof d.nameStyle === 'object') {
     const n = d.nameStyle, int = (v) => (Number.isInteger(+v) && +v >= 0 && +v < 2 ** 32 ? +v : null);
     const ns = { fontId: int(n.fontId), effectId: int(n.effectId), colors: (Array.isArray(n.colors) ? n.colors : []).slice(0, 2).map(int).filter((x) => x != null) };
