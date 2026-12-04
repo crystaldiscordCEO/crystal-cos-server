@@ -11,6 +11,10 @@ const crypto = require('crypto');
 const PORT = Number(process.env.PORT) || 8787; // хостинги обычно сами задают PORT
 const KEY = process.env.GROUP_KEY || '';
 const MAX_USERS = Number(process.env.MAX_USERS) || 50000;
+// VIP-пользователи: ID Discord через запятую в переменной окружения VIP_IDS (в Render: Environment).
+// Переменные окружения не стираются, когда бесплатный сервер засыпает, в отличие от файлов.
+const VIP = new Set(String(process.env.VIP_IDS || '').split(/[\s,;]+/).filter((x) => /^\d{17,20}$/.test(x)));
+console.log('VIP-пользователей: ' + VIP.size);
 const FILE = process.env.DATA_FILE || path.join(__dirname, 'profiles.json');
 
 
@@ -75,7 +79,7 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, { ok: true, name: 'crystal-cos-server' });
   if (!keyOk(req)) return send(res, 401, { error: 'wrong group key' });
 
-  if (req.method === 'GET' && url.pathname === '/profiles') return send(res, 200, { profiles: db.profiles, at: Date.now() });
+  if (req.method === 'GET' && url.pathname === '/profiles') return send(res, 200, { profiles: db.profiles, vip: [...VIP], at: Date.now() });
 
   if (req.method === 'POST' && url.pathname === '/profile') {
     if (limited(req.socket.remoteAddress)) return send(res, 429, { error: 'too many requests' });
