@@ -85,7 +85,7 @@ const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'applic
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (req.method === 'GET' && url.pathname === '/') return send(res, 200, { ok: true, name: 'crystal-cos-server' });
+  if (req.method === 'GET' && url.pathname === '/') return send(res, 200, { ok: true, name: 'crystal-cos-server', rolesBot: bot.status() });
   if (!keyOk(req)) return send(res, 401, { error: 'wrong group key' });
 
   if (req.method === 'GET' && url.pathname === '/profiles') return send(res, 200, { profiles: db.profiles, vip: [...VIP], at: Date.now() });
@@ -112,3 +112,8 @@ http.createServer((req, res) => {
   }
   send(res, 404, { error: 'not found' });
 }).listen(PORT, () => console.log('crystal-cos-server: порт ' + PORT));
+
+// Бот ролей на Discord-сервере CrystalDiscord (Owner / Admin / VIP / Member). Включается переменной DISCORD_BOT_TOKEN.
+const bot = require('./discord-roles').start({ getVip: () => VIP });
+// Бесплатный Render засыпает без входящих запросов, а боту нужно быть на связи: раз в 10 минут стучимся сами к себе
+if (process.env.DISCORD_BOT_TOKEN && process.env.RENDER_EXTERNAL_URL) setInterval(() => { fetch(process.env.RENDER_EXTERNAL_URL).catch(() => {}); }, 10 * 60 * 1000);

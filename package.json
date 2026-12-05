@@ -5,5 +5,5 @@
   "description": "Сервер синхронизации косметики CrystalDiscord",
   "main": "crystal-cos-server.js",
   "scripts": { "start": "node crystal-cos-server.js" },
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=22" }
 }
