@@ -25,7 +25,7 @@ function start({ getVip, log = console.log }) {
   const GUILD = process.env.DISCORD_GUILD_ID || '1578550147347128544';
   const OWNERS = ids(process.env.OWNER_IDS, '1155488376045195285');
   const ADMINS = ids(process.env.ADMIN_IDS, '847876903917453343');
-  const st = { on: true, connected: false, roles: {}, lastSync: 0, given: 0, error: '' };
+  const st = { on: true, connected: false, roles: {}, lastSync: 0, given: 0, error: '', startedAt: new Date().toISOString() };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function rest(method, path, body) {
@@ -121,7 +121,7 @@ function start({ getVip, log = console.log }) {
   if (typeof WebSocket !== 'function') { log('бот ролей: нужен Node.js 22+ (нет встроенного WebSocket)'); st.error = 'нужен Node.js 22+'; return { status: () => st }; }
   connect();
   setInterval(syncAll, 5 * 60 * 1000);
-  return { status: () => ({ on: st.on, connected: st.connected, lastSync: st.lastSync, given: st.given, error: st.error }), syncAll };
+  return { status: () => ({ on: st.on, connected: st.connected, startedAt: st.startedAt, lastSync: st.lastSync, given: st.given, error: st.error }), syncAll };
 }
 
 module.exports = { start };
