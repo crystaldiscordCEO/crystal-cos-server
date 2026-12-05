@@ -19,7 +19,8 @@ const ROLES = [
 const ids = (v, def) => new Set(String(v || def).split(/[\s,;]+/).filter((x) => /^\d{17,20}$/.test(x)));
 
 function start({ getVip, log = console.log }) {
-  const TOKEN = process.env.DISCORD_BOT_TOKEN || '';
+  // лишние пробелы, кавычки и приставку «Bot » при вставке убираем сами
+  const TOKEN = String(process.env.DISCORD_BOT_TOKEN || '').trim().replace(/^["']|["']$/g, '').replace(/^Bot\s+/i, '').trim();
   if (!TOKEN) { log('бот ролей: DISCORD_BOT_TOKEN не задан — бот выключен'); return { status: () => ({ on: false }) }; }
   const GUILD = process.env.DISCORD_GUILD_ID || '1578550147347128544';
   const OWNERS = ids(process.env.OWNER_IDS, '1155488376045195285');
