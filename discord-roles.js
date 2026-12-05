@@ -31,7 +31,7 @@ function start({ getVip, log = console.log }) {
     for (let i = 0; i < 5; i++) {
       const res = await fetch(API + path, {
         method,
-        headers: { authorization: 'Bot ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'CrystalDiscordRoles (https://crystaldiscord.netlify.app, 1.0)', 'x-audit-log-reason': 'CrystalDiscord: роль по статусу в моде' },
+        headers: { authorization: 'Bot ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'CrystalDiscordRoles (https://crystaldiscord.netlify.app, 1.0)', 'x-audit-log-reason': encodeURIComponent('CrystalDiscord: роль по статусу в моде') },
         body: body ? JSON.stringify(body) : undefined,
       });
       if (res.status === 429) { const j = await res.json().catch(() => ({})); await sleep(Math.ceil((j.retry_after || 1) * 1000) + 100); continue; }
