@@ -13,7 +13,7 @@ const ROLES = [
   // ключ, название, цвет, показывать отдельно в списке участников
   ['owner', 'Owner', 0xffc83d, true],
   ['admin', 'Admin', 0x2ee06a, true],
-  ['vip', 'VIP', 0xe0115f, true],
+  ['vip', 'VIP', 0x9b7bf0, true],
   ['member', 'Member', 0x9aa0ad, false],
 ];
 const ids = (v, def) => new Set(String(v || def).split(/[\s,;]+/).filter((x) => /^\d{17,20}$/.test(x)));
@@ -52,6 +52,8 @@ function start({ getVip, log = console.log }) {
     for (const [key, name, color, hoist] of ROLES) {
       let r = have.find((x) => x.name === name);
       if (!r) { r = await rest('POST', '/guilds/' + GUILD + '/roles', { name, color, hoist, mentionable: false, permissions: '0' }); log('бот ролей: создана роль ' + name); }
+      // старый рубиновый цвет VIP меняем на фиолетовый; цвет, выставленный вручную, не трогаем
+      else if (key === 'vip' && r.color === 0xe0115f) { await rest('PATCH', '/guilds/' + GUILD + '/roles/' + r.id, { color }); log('бот ролей: цвет роли ' + name + ' обновлён'); }
       st.roles[key] = r.id;
     }
   }
