@@ -16,6 +16,15 @@ const MAX_USERS = Number(process.env.MAX_USERS) || 50000;
 const VIP = new Set(String(process.env.VIP_IDS || '').split(/[\s,;]+/).filter((x) => /^\d{17,20}$/.test(x)));
 console.log('VIP-пользователей: ' + VIP.size);
 const FILE = process.env.DATA_FILE || path.join(__dirname, 'profiles.json');
+const BADGE_BAN = new Set(String(process.env.BADGE_BAN_IDS || '').split(/[\s,;]+/).filter((x) => /^\d{17,20}$/.test(x)));
+const BADGE_URL_RE = /^https:\/\/(files\.catbox\.moe|i\.imgur\.com)\/[\w\-.%]{1,120}\.(png|gif|webp|jpe?g)$/i;
+function cleanBadge(b) {
+  if (!b || typeof b !== 'object') return null;
+  const label = String(b.label == null ? '' : b.label).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 32);
+  const url = String(b.url == null ? '' : b.url).slice(0, 200);
+  if (!label || !BADGE_URL_RE.test(url)) return null;
+  return { label, url };
+}
 
 
 let db = { profiles: {}, secrets: {} };
@@ -88,7 +97,7 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, { ok: true, name: 'crystal-cos-server', rolesBot: bot.status() });
   if (!keyOk(req)) return send(res, 401, { error: 'wrong group key' });
 
-  if (req.method === 'GET' && url.pathname === '/profiles') return send(res, 200, { profiles: db.profiles, vip: [...VIP], at: Date.now() });
+  if (req.method === 'GET' && url.pathname === '/profiles') return send(res, 200, { profiles: db.profiles, vip: [...VIP], badgeBan: [...BADGE_BAN], at: Date.now() });
 
   if (req.method === 'POST' && url.pathname === '/profile') {
     if (limited(req.socket.remoteAddress)) return send(res, 429, { error: 'too many requests' });
@@ -104,6 +113,8 @@ http.createServer((req, res) => {
       if (!db.secrets[id] && Object.keys(db.secrets).length >= MAX_USERS) return send(res, 507, { error: 'server is full' });
       db.secrets[id] = h;
       const data = clean(j.data);
+      const cb = j.data && VIP.has(id) && !BADGE_BAN.has(id) ? cleanBadge(j.data.customBadge) : null;
+      if (cb) data.customBadge = cb;
       if (j.data == null || !Object.keys(data).length) delete db.profiles[id]; else db.profiles[id] = data;
       save();
       send(res, 200, { ok: true });
